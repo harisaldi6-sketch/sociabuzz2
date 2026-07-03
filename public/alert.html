@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Socialbuzz Donation Alert</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#04050d;
+    --panel:#0a0e21;
+    --panel-2:#050712;
+    --cyan:#00eaff;
+    --purple:#b026ff;
+    --green:#00ffb0;
+    --pink:#ff2f92;
+    --text:#eaf6ff;
+    --muted:#8b98c2;
+  }
+  html,body{
+    margin:0;
+    padding:0;
+    background:transparent;
+    overflow:hidden;
+    width:100%;
+    height:100%;
+  }
+  *{box-sizing:border-box;}
+  .stage{
+    position:relative;
+    width:100%;
+    height:100vh;
+    min-height:320px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Rajdhani',sans-serif;
+  }
+  .hexbg{
+    position:absolute;
+    inset:0;
+    opacity:.18;
+    background-image:
+      linear-gradient(30deg,var(--panel-2) 12%,transparent 12.5%,transparent 87%,var(--panel-2) 87.5%,var(--panel-2)),
+      linear-gradient(150deg,var(--panel-2) 12%,transparent 12.5%,transparent 87%,var(--panel-2) 87.5%,var(--panel-2)),
+      linear-gradient(30deg,var(--panel-2) 12%,transparent 12.5%,transparent 87%,var(--panel-2) 87.5%,var(--panel-2)),
+      linear-gradient(150deg,var(--panel-2) 12%,transparent 12.5%,transparent 87%,var(--panel-2) 87.5%,var(--panel-2)),
+      linear-gradient(60deg,#0d1330 25%,transparent 25.5%,transparent 75%,#0d1330 75%,#0d1330),
+      linear-gradient(60deg,#0d1330 25%,transparent 25.5%,transparent 75%,#0d1330 75%,#0d1330);
+    background-size:44px 76px;
+    background-position:0 0,0 0,22px 38px,22px 38px,0 0,22px 38px;
+    animation:hexPulse 5s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes hexPulse{
+    0%,100%{opacity:.14;}
+    50%{opacity:.26;}
+  }
+
+  .alert-card{
+    position:relative;
+    width:min(560px,92%);
+    padding:26px 32px 28px;
+    border-radius:16px;
+    background:linear-gradient(160deg,rgba(10,14,33,.94),rgba(4,5,13,.97));
+    border:1px solid rgba(0,234,255,.35);
+    box-shadow:0 0 35px rgba(0,234,255,.20),0 0 90px rgba(176,38,255,.12),inset 0 0 40px rgba(0,234,255,.03);
+    opacity:0;
+    transform:scale(.82) translateY(18px);
+    pointer-events:none;
+  }
+  .alert-card.show{
+    animation:cardIn .55s cubic-bezier(.2,.9,.25,1) forwards;
+  }
+  .alert-card.hide{
+    animation:cardOut .45s ease-in forwards;
+  }
+  @keyframes cardIn{
+    0%{opacity:0;transform:scale(.82) translateY(18px);}
+    60%{opacity:1;transform:scale(1.03) translateY(-3px);}
+    100%{opacity:1;transform:scale(1) translateY(0);}
+  }
+  @keyframes cardOut{
+    0%{opacity:1;transform:scale(1) translateY(0);}
+    100%{opacity:0;transform:scale(.9) translateY(-14px);}
+  }
+
+  .corner{
+    position:absolute;
+    width:22px;
+    height:22px;
+    opacity:.9;
+  }
+  .corner svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 4px var(--cyan));}
+  .corner.tl{top:-8px;left:-8px;}
+  .corner.tr{top:-8px;right:-8px;transform:scaleX(-1);}
+  .corner.bl{bottom:-8px;left:-8px;transform:scaleY(-1);}
+  .corner.br{bottom:-8px;right:-8px;transform:scale(-1,-1);}
+
+  .zig{
+    position:absolute;
+    left:-6%;
+    width:112%;
+    height:20px;
+    overflow:visible;
+  }
+  .zig.top{top:-10px;}
+  .zig.bottom{bottom:-10px;transform:scaleX(-1);}
+  .zig path{
+    fill:none;
+    stroke-width:2.4;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    stroke-dasharray:900;
+    stroke-dashoffset:900;
+  }
+  .alert-card.show .zig.top path{stroke:var(--cyan);filter:drop-shadow(0 0 5px var(--cyan));animation:drawLine .7s ease-out .05s forwards;}
+  .alert-card.show .zig.bottom path{stroke:var(--green);filter:drop-shadow(0 0 5px var(--green));animation:drawLine .7s ease-out .15s forwards;}
+  @keyframes drawLine{to{stroke-dashoffset:0;}}
+
+  .row-top{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .icon-badge{
+    flex:none;
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(circle,rgba(0,234,255,.14),transparent 70%);
+    border:1.5px solid var(--cyan);
+    box-shadow:0 0 14px rgba(0,234,255,.55);
+    animation:ringPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes ringPulse{
+    0%,100%{box-shadow:0 0 10px rgba(0,234,255,.4);}
+    50%{box-shadow:0 0 22px rgba(0,234,255,.75);}
+  }
+  .icon-badge svg{width:26px;height:26px;stroke:var(--cyan);}
+
+  .titles{flex:1;min-width:0;}
+  .brand{
+    font-family:'Orbitron',sans-serif;
+    font-weight:900;
+    font-size:22px;
+    letter-spacing:2px;
+    margin:0;
+    background:linear-gradient(90deg,var(--cyan),var(--purple));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 0 18px rgba(0,234,255,.35);
+    opacity:0;
+  }
+  .alert-card.show .brand{animation:flicker .6s steps(6) .1s forwards;}
+  @keyframes flicker{
+    0%{opacity:0;}
+    10%{opacity:1;}
+    20%{opacity:.3;}
+    30%{opacity:1;}
+    45%{opacity:.4;}
+    60%{opacity:1;}
+    100%{opacity:1;}
+  }
+  .tag{
+    font-size:11px;
+    letter-spacing:1.5px;
+    color:var(--muted);
+    margin:2px 0 0;
+    text-transform:uppercase;
+  }
+  .pill{
+    flex:none;
+    font-family:'Rajdhani',sans-serif;
+    font-weight:700;
+    font-size:11px;
+    letter-spacing:1px;
+    color:var(--pink);
+    border:1px solid var(--pink);
+    padding:4px 10px;
+    border-radius:999px;
+    box-shadow:0 0 10px rgba(255,47,146,.5);
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+
+  .divider{
+    height:1px;
+    margin:18px 0 16px;
+    background:linear-gradient(90deg,transparent,rgba(0,234,255,.5),rgba(176,38,255,.5),transparent);
+  }
+
+  .user-line{
+    font-size:19px;
+    font-weight:600;
+    color:var(--text);
+    margin:0 0 6px;
+    opacity:0;
+    transform:translateY(6px);
+  }
+  .alert-card.show .user-line{animation:fadeUp .5s ease-out .35s forwards;}
+  .user-line .name{
+    color:var(--cyan);
+    text-shadow:0 0 10px rgba(0,234,255,.7);
+    font-weight:700;
+  }
+
+  .amount{
+    font-family:'Orbitron',sans-serif;
+    font-weight:700;
+    font-size:34px;
+    color:var(--green);
+    text-shadow:0 0 16px rgba(0,255,176,.6);
+    margin:2px 0 14px;
+    opacity:0;
+  }
+  .alert-card.show .amount{animation:fadeUp .5s ease-out .45s forwards;}
+
+  .message{
+    font-size:15px;
+    font-weight:500;
+    color:var(--muted);
+    font-style:italic;
+    border-left:2px solid rgba(0,234,255,.4);
+    padding-left:12px;
+    margin:0;
+    line-height:1.5;
+    opacity:0;
+    transform:translateY(6px);
+  }
+  .alert-card.show .message{animation:fadeUp .5s ease-out .55s forwards;}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+
+  .test-btn{
+    position:fixed;
+    bottom:14px;
+    right:14px;
+    font-family:'Rajdhani',sans-serif;
+    font-weight:600;
+    font-size:12px;
+    letter-spacing:.5px;
+    color:var(--cyan);
+    background:rgba(4,5,13,.7);
+    border:1px solid rgba(0,234,255,.5);
+    border-radius:8px;
+    padding:8px 12px;
+    cursor:pointer;
+    z-index:10;
+  }
+  .test-btn:hover{background:rgba(0,234,255,.1);}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="hexbg"></div>
+
+  <div class="alert-card" id="card">
+    <svg class="zig top" viewBox="0 0 600 20" preserveAspectRatio="none"><path d="M0,14 L70,14 L100,2 L135,18 L170,4 L210,14 L600,14"/></svg>
+    <svg class="zig bottom" viewBox="0 0 600 20" preserveAspectRatio="none"><path d="M0,14 L70,14 L100,2 L135,18 L170,4 L210,14 L600,14"/></svg>
+
+    <div class="corner tl"><svg viewBox="0 0 22 22"><path d="M2 22 L2 8 L8 2 L22 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+    <div class="corner tr"><svg viewBox="0 0 22 22"><path d="M2 22 L2 8 L8 2 L22 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+    <div class="corner bl"><svg viewBox="0 0 22 22"><path d="M2 22 L2 8 L8 2 L22 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+    <div class="corner br"><svg viewBox="0 0 22 22"><path d="M2 22 L2 8 L8 2 L22 2" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+
+    <div class="row-top">
+      <div class="icon-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="8" width="18" height="13" rx="1"></rect>
+          <path d="M3 12h18"></path>
+          <path d="M12 8v13"></path>
+          <path d="M12 8c-2 0-4-1.2-4-3.2S9.5 2 12 4c2.5-2 6.5.4 6.5 3.6C18.5 8 15.5 8 12 8Z"></path>
+        </svg>
+      </div>
+      <div class="titles">
+        <p class="brand" id="brand">SOCIALBUZZ</p>
+        <p class="tag">Tip masuk</p>
+      </div>
+      <div class="pill">Tip baru</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="user-line"><span class="name" id="userName">RyuGaming99</span> mengirim tip!</p>
+    <p class="amount" id="amountText">Rp 50.000</p>
+    <p class="message" id="messageText">Semangat push rank ya kak!</p>
+  </div>
+
+  <button class="test-btn" id="testBtn">Tes alert</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const card = document.getElementById('card');
+  const userNameEl = document.getElementById('userName');
+  const amountEl = document.getElementById('amountText');
+  const messageEl = document.getElementById('messageText');
+  const testBtn = document.getElementById('testBtn');
+
+  const params = new URLSearchParams(window.location.search);
+  const showDemoControls = params.get('demo') !== 'false';
+  if(!showDemoControls){ testBtn.style.display = 'none'; }
+
+  function formatRupiah(n){
+    return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+  }
+
+  function animateAmount(target){
+    const start = performance.now();
+    const dur = 900;
+    function step(now){
+      const t = Math.min(1,(now-start)/dur);
+      const eased = 1 - Math.pow(1-t,3);
+      amountEl.textContent = formatRupiah(target*eased);
+      if(t<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  let hideTimer = null;
+  function triggerAlert(name, amount, message){
+    userNameEl.textContent = name;
+    messageEl.textContent = message;
+    amountEl.textContent = formatRupiah(0);
+
+    card.classList.remove('show','hide');
+    void card.offsetWidth;
+    card.classList.add('show');
+    animateAmount(amount);
+
+    if(hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(()=>{
+      card.classList.remove('show');
+      card.classList.add('hide');
+    }, 5200);
+  }
+  window.triggerAlert = triggerAlert;
+
+  const demoQueue = [
+    ['RyuGaming99', 50000, 'Semangat push rank ya kak!'],
+    ['Melisa_Star', 20000, 'Nonton dari awal, kontennya seru terus'],
+    ['Bagas.id', 100000, 'Buat beli skin baru wkwk goodluck!']
+  ];
+  let demoIndex = 0;
+
+  testBtn.addEventListener('click', ()=>{
+    const d = demoQueue[demoIndex % demoQueue.length];
+    demoIndex++;
+    triggerAlert(d[0], d[1], d[2]);
+  });
+
+  const urlName = params.get('name');
+  const urlAmount = params.get('amount');
+  const urlMessage = params.get('message');
+
+  if(urlName && urlAmount){
+    setTimeout(()=>triggerAlert(urlName, parseInt(urlAmount,10)||0, urlMessage||''), 400);
+  } else if(showDemoControls){
+    setTimeout(()=>triggerAlert(...demoQueue[0]), 700);
+  }
+
+  if(window.io){
+    const socket = window.io();
+    socket.on('connect', ()=>console.log('Terhubung ke server alert'));
+    socket.on('donation', (data)=>{
+      triggerAlert(data.name || 'Seseorang', data.amount || 0, data.message || '');
+    });
+  }
+</script>
+</body>
+</html>
